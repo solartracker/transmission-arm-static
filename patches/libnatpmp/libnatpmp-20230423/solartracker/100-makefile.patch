@@ -1,5 +1,6 @@
+diff -ruNw a/Makefile b/Makefile
 --- a/Makefile	2013-12-09 15:52:28.000000000 -0500
-+++ b/Makefile	2026-01-19 11:59:43.084204596 -0500
++++ b/Makefile	2026-12-03 12:42:46.003657351 -0500
 @@ -56,7 +56,7 @@
  endif
  endif
@@ -9,7 +10,25 @@
  
  EXECUTABLES = testgetgateway natpmpc-shared natpmpc-static
  
-@@ -144,7 +144,7 @@
+@@ -91,15 +91,13 @@
+ depend:
+ 	makedepend -f$(MAKEFILE_LIST) -Y $(OBJS:.o=.c) 2>/dev/null
+ 
+-install:	$(HEADERS) $(STATICLIB) $(SHAREDLIB) natpmpc-shared
++install:        $(HEADERS) $(STATICLIB) natpmpc-static
+ 	$(INSTALL) -d $(INSTALLDIRINC)
+ 	$(INSTALL) -m 644 $(HEADERS) $(INSTALLDIRINC)
+ 	$(INSTALL) -d $(INSTALLDIRLIB)
+ 	$(INSTALL) -m 644 $(STATICLIB) $(INSTALLDIRLIB)
+-	$(INSTALL) -m 644 $(SHAREDLIB) $(INSTALLDIRLIB)/$(SONAME)
+ 	$(INSTALL) -d $(INSTALLDIRBIN)
+-	$(INSTALL) -m 755 natpmpc-shared $(INSTALLDIRBIN)/natpmpc
+-	ln -s -f $(SONAME) $(INSTALLDIRLIB)/$(SHAREDLIB)
++	$(INSTALL) -m 755 natpmpc-static $(INSTALLDIRBIN)/natpmpc
+ 
+ $(JNIHEADERS): fr/free/miniupnp/libnatpmp/NatPmp.class
+ 	$(JAVAH) -jni fr.free.miniupnp.libnatpmp.NatPmp
+@@ -144,7 +142,7 @@
  	 -DcreateChecksum=true
  
  cleaninstall:
@@ -18,3 +37,12 @@
  	$(RM) $(INSTALLDIRLIB)/$(SONAME)
  	$(RM) $(INSTALLDIRLIB)/$(SHAREDLIB)
  	$(RM) $(INSTALLDIRLIB)/$(STATICLIB)
+@@ -153,7 +151,7 @@
+ 	$(CC) $(LDFLAGS) -o $@ $^ $(EXTRA_LD)
+ 
+ natpmpc-static:	natpmpc.o $(STATICLIB)
+-	$(CC) $(LDFLAGS) -o $@ $^ $(EXTRA_LD)
++	$(CC) $(LDFLAGS) -static -o $@ $^ $(EXTRA_LD)
+ 
+ natpmpc-shared:	natpmpc.o $(SHAREDLIB)
+ 	$(CC) $(LDFLAGS) -o $@ $^ $(EXTRA_LD)

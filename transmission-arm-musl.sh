@@ -21,13 +21,14 @@
 
 main() {
 PKG_ROOT=transmission
-PKG_ROOT_RELEASE=2
+PKG_ROOT_RELEASE=3
 PKG_TARGET_CPU=armv7
-PKG_TARGET_VARIANT=
+#PKG_TARGET_VARIANT=
+PKG_TARGET_VARIANT=_bundled
 
 BUILD_TRANSMISSION_VERSION="3.00"
-#BUILD_TRANSMISSION_VERSION="4.0.6+bundled_third_party"
 #BUILD_TRANSMISSION_VERSION="4.0.6+system_third_party"
+#BUILD_TRANSMISSION_VERSION="4.0.6+bundled_third_party"
 
 if contains "${BUILD_TRANSMISSION_VERSION}" "3.00"; then
     PKG_ROOT_VERSION="3.00"
@@ -109,6 +110,9 @@ create_install_package() {
 rm -rf "${PACKAGER_ROOT}"
 mkdir -p "${PACKAGER_TOPDIR}/bin"
 mkdir -p "${PACKAGER_TOPDIR}/share"
+if contains "${BUILD_TRANSMISSION_VERSION}" "3.00" || contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6+system_third_party"; then
+    cp -p "${PREFIX}/bin/natpmpc" "${PACKAGER_TOPDIR}/bin/"
+fi
 cp -p "${PREFIX}/bin/transmission-cli" "${PACKAGER_TOPDIR}/bin/"
 cp -p "${PREFIX}/bin/transmission-create" "${PACKAGER_TOPDIR}/bin/"
 cp -p "${PREFIX}/bin/transmission-daemon" "${PACKAGER_TOPDIR}/bin/"
@@ -1516,7 +1520,7 @@ if [ ! -f "${PKG_SOURCE_SUBDIR}/__package_installed" ]; then
 fi
 )
 
-if contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6+system_third_party"; then
+if contains "${BUILD_TRANSMISSION_VERSION}" "3.00" || contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6+system_third_party"; then
 ################################################################################
 # libnatpmp-20230423
 (
@@ -1542,26 +1546,12 @@ if [ ! -f "${PKG_SOURCE_SUBDIR}/__package_installed" ]; then
     $MAKE CC=${CC} CFLAGS="${CFLAGS} -DENABLE_STRNATPMPERR"
     make install INSTALLPREFIX=${PREFIX}
 
-#    rm -rf build
-#    mkdir -p build
-#    cd build
-#
-#    cmake .. \
-#        -DCMAKE_TOOLCHAIN_FILE=${SRC_ROOT}/arm-musl.toolchain.cmake \
-#        -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE} \
-#        -DCMAKE_VERBOSE_MAKEFILE=${CMAKE_VERBOSE_MAKEFILE} \
-#        -DCMAKE_PREFIX_PATH="${PREFIX}" \
-#        -DCMAKE_INSTALL_PREFIX="${PREFIX}"
-#
-#    $MAKE
-#    make install
-#
-#    cd ..
+    finalize_build "${PREFIX}/bin/natpmpc"
 
     touch __package_installed
 fi
 )
-fi # if contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6+system_third_party"
+fi # if contains "${BUILD_TRANSMISSION_VERSION}" "3.00" || contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6+system_third_party"
 
 if contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6+system_third_party"; then
 ################################################################################
