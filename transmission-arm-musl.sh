@@ -21,19 +21,24 @@
 
 main() {
 PKG_ROOT=transmission
-PKG_ROOT_RELEASE=3
 PKG_TARGET_CPU=armv7
-#PKG_TARGET_VARIANT=
-PKG_TARGET_VARIANT=_bundled
 
-BUILD_TRANSMISSION_VERSION="3.00"
-#BUILD_TRANSMISSION_VERSION="4.0.6+system_third_party"
-#BUILD_TRANSMISSION_VERSION="4.0.6+bundled_third_party"
+#BUILD_TRANSMISSION_VERSION="3.00"
+#PKG_ROOT_RELEASE=3
+#PKG_TARGET_VARIANT=
+
+BUILD_TRANSMISSION_VERSION="4.1.4+bundled_third_party"
+PKG_ROOT_RELEASE=1
+PKG_TARGET_VARIANT=
+
+#BUILD_TRANSMISSION_VERSION="4.1.4+system_third_party"
+#PKG_ROOT_RELEASE=1
+#PKG_TARGET_VARIANT=
 
 if contains "${BUILD_TRANSMISSION_VERSION}" "3.00"; then
     PKG_ROOT_VERSION="3.00"
-elif contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6"; then
-    PKG_ROOT_VERSION="4.0.6"
+elif contains "${BUILD_TRANSMISSION_VERSION}" "4.1.4"; then
+    PKG_ROOT_VERSION="4.1.4"
 else
     echo "Unknown version to build Transmission (${BUILD_TRANSMISSION_VERSION})"
     return 1
@@ -93,6 +98,8 @@ export PKG_CONFIG="pkg-config"
 export PKG_CONFIG_LIBDIR="${PREFIX}/lib/pkgconfig"
 unset PKG_CONFIG_PATH
 
+restore_shared_libraries
+
 install_build_environment
 
 download_and_compile
@@ -110,9 +117,7 @@ create_install_package() {
 rm -rf "${PACKAGER_ROOT}"
 mkdir -p "${PACKAGER_TOPDIR}/bin"
 mkdir -p "${PACKAGER_TOPDIR}/share"
-if contains "${BUILD_TRANSMISSION_VERSION}" "3.00" || contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6+system_third_party"; then
-    cp -p "${PREFIX}/bin/natpmpc" "${PACKAGER_TOPDIR}/bin/"
-fi
+cp -p "${PREFIX}/bin/natpmpc" "${PACKAGER_TOPDIR}/bin/"
 cp -p "${PREFIX}/bin/transmission-cli" "${PACKAGER_TOPDIR}/bin/"
 cp -p "${PREFIX}/bin/transmission-create" "${PACKAGER_TOPDIR}/bin/"
 cp -p "${PREFIX}/bin/transmission-daemon" "${PACKAGER_TOPDIR}/bin/"
@@ -145,11 +150,11 @@ CMAKE_CPP_FLAGS="${CPPFLAGS}"
     printf '%s\n' "set(CMAKE_SYSTEM_PROCESSOR arm)"
     printf '%s\n' ""
     printf '%s\n' "# Cross-compiler"
-    printf '%s\n' "set(CMAKE_C_COMPILER \"${CC}\")"
-    printf '%s\n' "set(CMAKE_CXX_COMPILER \"${CXX}\")"
-    printf '%s\n' "set(CMAKE_AR \"${AR}\")"
-    printf '%s\n' "set(CMAKE_RANLIB \"${RANLIB}\")"
-    printf '%s\n' "set(CMAKE_STRIP \"${STRIP}\")"
+    printf '%s\n' "set(CMAKE_C_COMPILER \"${CROSSBUILD_DIR}/bin/${CC}\")"
+    printf '%s\n' "set(CMAKE_CXX_COMPILER \"${CROSSBUILD_DIR}/bin/${CXX}\")"
+    printf '%s\n' "set(CMAKE_AR \"${CROSSBUILD_DIR}/bin/${AR}\")"
+    printf '%s\n' "set(CMAKE_RANLIB \"${CROSSBUILD_DIR}/bin/${RANLIB}\")"
+    printf '%s\n' "set(CMAKE_STRIP \"${CROSSBUILD_DIR}/bin/${STRIP}\")"
     printf '%s\n' ""
 #    printf '%s\n' "# Optional: sysroot"
 #    printf '%s\n' "set(CMAKE_SYSROOT \"${SYSROOT}\")"
@@ -1127,7 +1132,7 @@ mkdir -p "${SRC_ROOT}"
 #mkdir -p "${STAGE_DIR}"
 create_cmake_toolchain_file
 
-if contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6+system_third_party"; then
+#if contains "${BUILD_TRANSMISSION_VERSION}" "system_third_party"; then
 ################################################################################
 # libdeflate-1.25
 (
@@ -1168,7 +1173,7 @@ if [ ! -f "${PKG_SOURCE_SUBDIR}/__package_installed" ]; then
     touch __package_installed
 fi
 )
-fi # if contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6+system_third_party"
+#fi # if contains "${BUILD_TRANSMISSION_VERSION}" "system_third_party"
 
 ################################################################################
 # zlib-1.3.1
@@ -1520,7 +1525,7 @@ if [ ! -f "${PKG_SOURCE_SUBDIR}/__package_installed" ]; then
 fi
 )
 
-if contains "${BUILD_TRANSMISSION_VERSION}" "3.00" || contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6+system_third_party"; then
+#if contains "${BUILD_TRANSMISSION_VERSION}" "3.00" || contains "${BUILD_TRANSMISSION_VERSION}" "system_third_party"; then
 ################################################################################
 # libnatpmp-20230423
 (
@@ -1551,9 +1556,9 @@ if [ ! -f "${PKG_SOURCE_SUBDIR}/__package_installed" ]; then
     touch __package_installed
 fi
 )
-fi # if contains "${BUILD_TRANSMISSION_VERSION}" "3.00" || contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6+system_third_party"
+#fi # if contains "${BUILD_TRANSMISSION_VERSION}" "3.00" || contains "${BUILD_TRANSMISSION_VERSION}" "system_third_party"
 
-if contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6+system_third_party"; then
+#if contains "${BUILD_TRANSMISSION_VERSION}" "system_third_party"; then
 ################################################################################
 # miniupnpc-2.2.8
 (
@@ -1583,9 +1588,9 @@ if [ ! -f "${PKG_SOURCE_SUBDIR}/__package_installed" ]; then
 
 fi
 )
-fi # if contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6+system_third_party"
+#fi # if contains "${BUILD_TRANSMISSION_VERSION}" "system_third_party"
 
-if contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6+system_third_party"; then
+if contains "${BUILD_TRANSMISSION_VERSION}" "system_third_party"; then
 ################################################################################
 # libpsl-0.21.5
 (
@@ -1625,9 +1630,9 @@ if [ ! -f "${PKG_SOURCE_SUBDIR}/__package_installed" ]; then
     touch __package_installed
 fi
 )
-fi # if contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6+system_third_party"
+fi # if contains "${BUILD_TRANSMISSION_VERSION}" "system_third_party"
 
-if contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6+system_third_party"; then
+if contains "${BUILD_TRANSMISSION_VERSION}" "system_third_party"; then
 ################################################################################
 # libutp-20230214+git
 (
@@ -1674,9 +1679,9 @@ if [ ! -f "${PKG_SOURCE_SUBDIR}/__package_installed" ]; then
     touch __package_installed
 fi
 )
-fi # if contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6+system_third_party"
+fi # if contains "${BUILD_TRANSMISSION_VERSION}" "system_third_party"
 
-if contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6+system_third_party"; then
+if contains "${BUILD_TRANSMISSION_VERSION}" "system_third_party"; then
 ################################################################################
 # libb64-20200908+git
 (
@@ -1712,7 +1717,46 @@ if [ ! -f "${PKG_SOURCE_SUBDIR}/__package_installed" ]; then
     touch __package_installed
 fi
 )
-fi # if contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6+system_third_party"
+fi # if contains "${BUILD_TRANSMISSION_VERSION}" "system_third_party"
+
+if contains "${BUILD_TRANSMISSION_VERSION}" "system_third_party"; then
+################################################################################
+# dht-0.28
+(
+exit 0 # not used because DHT is bundled with Transmission
+PKG_NAME=dht
+PKG_VERSION=0.28
+PKG_SOURCE="${PKG_NAME}-${PKG_VERSION}.tar.gz"
+PKG_SOURCE_URL="https://github.com/jech/dht/archive/${PKG_SOURCE}"
+PKG_SOURCE_SUBDIR="${PKG_NAME}-${PKG_VERSION}"
+PKG_HASH="2f91db29636ca84503b4bb59d7a4a6a681c3a547e12ef775f83e99b69be92f2d"
+
+mkdir -p "${SRC_ROOT}/${PKG_NAME}"
+cd "${SRC_ROOT}/${PKG_NAME}"
+
+if [ ! -f "${PKG_SOURCE_SUBDIR}/__package_installed" ]; then
+    rm -rf "${PKG_SOURCE_SUBDIR}"
+    download_archive "${PKG_SOURCE_URL}" "${PKG_SOURCE}" "."
+    verify_hash "${PKG_SOURCE}" "${PKG_HASH}"
+    unpack_archive "${PKG_SOURCE}" "${PKG_SOURCE_SUBDIR}"
+    cd "${PKG_SOURCE_SUBDIR}"
+
+    # build library
+    export LIBS="-lcrypt"
+    ${CC} -c dht.c dht.o
+    ${AR} rcs libdht.a dht.o
+    ${RANLIB} libdht.a
+
+    # install
+    mkdir -p ${PREFIX}/include
+    mkdir -p ${PREFIX}/lib
+    cp -p dht.h ${PREFIX}/include/
+    cp -p libdht.a ${PREFIX}/lib/
+
+    touch __package_installed
+fi
+)
+fi # if contains "${BUILD_TRANSMISSION_VERSION}" "system_third_party"
 
 ################################################################################
 # openssl-3.6.0
@@ -1934,7 +1978,7 @@ fi
 )
 fi # if contains "${BUILD_TRANSMISSION_VERSION}" "3.00"
 
-if contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6"; then
+if contains "${BUILD_TRANSMISSION_VERSION}" "4.1.4"; then
 generate_patches_for_static_linking() {
     # generate patches
     mkdir -p "${SCRIPT_DIR}/patches/${PKG_NAME}/${PKG_SOURCE_SUBDIR}/solartracker/system"
@@ -1958,18 +2002,18 @@ generate_patches_for_static_linking() {
     fi
     return 0
 }
-fi # if contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6"
+fi # if contains "${BUILD_TRANSMISSION_VERSION}" "4.1.4"
 
-if contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6"; then
+if contains "${BUILD_TRANSMISSION_VERSION}" "4.1.4"; then
 ################################################################################
-# transmission-4.0.6
+# transmission-4.1.4
 (
 PKG_NAME=transmission
-PKG_VERSION=4.0.6
+PKG_VERSION=4.1.4
 PKG_SOURCE="${PKG_NAME}-${PKG_VERSION}.tar.xz"
 PKG_SOURCE_URL="https://github.com/transmission/transmission/releases/download/${PKG_VERSION}/${PKG_SOURCE}"
 PKG_SOURCE_SUBDIR="${PKG_NAME}-${PKG_VERSION}"
-PKG_HASH="2a38fe6d8a23991680b691c277a335f8875bdeca2b97c6b26b598bc9c7b0c45f"
+PKG_HASH="86e7aa020cdf64826447034bc85f4d3b7c848d8c0891d9dc9b9fddfb2c805d22"
 
 mkdir -p "${SRC_ROOT}/${PKG_NAME}"
 cd "${SRC_ROOT}/${PKG_NAME}"
@@ -1981,14 +2025,14 @@ if [ ! -f "${PKG_SOURCE_SUBDIR}/__package_installed" ]; then
     unpack_archive "${PKG_SOURCE}" "${PKG_SOURCE_SUBDIR}"
     cd "${PKG_SOURCE_SUBDIR}"
 
-    # apply patches from openwrt/entware
-    apply_patches "${SCRIPT_DIR}/patches/${PKG_NAME}/transmission-4.0.6/entware" "."
+    # apply patches
+    apply_patches "${SCRIPT_DIR}/patches/${PKG_NAME}/${PKG_SOURCE_SUBDIR}/solartracker" "."
 
     # change the shared library names (.so) to static ones (.a) with proper link order
     if contains "${BUILD_TRANSMISSION_VERSION}" "system_third_party"; then
-        apply_patches "${SCRIPT_DIR}/patches/${PKG_NAME}/transmission-4.0.6/solartracker/system" "."
+        apply_patches "${SCRIPT_DIR}/patches/${PKG_NAME}/${PKG_SOURCE_SUBDIR}/solartracker/system" "."
     else
-        apply_patches "${SCRIPT_DIR}/patches/${PKG_NAME}/transmission-4.0.6/solartracker/bundled" "."
+        apply_patches "${SCRIPT_DIR}/patches/${PKG_NAME}/${PKG_SOURCE_SUBDIR}/solartracker/bundled" "."
     fi
     #generate_patches_for_static_linking
 
@@ -1996,8 +2040,8 @@ if [ ! -f "${PKG_SOURCE_SUBDIR}/__package_installed" ]; then
     hide_shared_libraries
 
     # miniupnpc directory is empty, but we can link to the actual location
-    rmdir third-party/miniupnpc
-    ln -sfn miniupnp/miniupnpc third-party/miniupnpc
+#    [ ! -d third-party/miniupnpc ] || rmdir third-party/miniupnpc
+#    ln -sfn miniupnp/miniupnpc third-party/miniupnpc
 
     # uninstall other version of Transmission that may already be installed
     rm -rf "${PREFIX}/bin/transmission-cli" \
@@ -2011,6 +2055,13 @@ if [ ! -f "${PKG_SOURCE_SUBDIR}/__package_installed" ]; then
     rm -rf build
     mkdir -p build
     cd build
+
+#    if contains "${BUILD_TRANSMISSION_VERSION}" "system_third_party"; then
+#        mkdir -p include/dht
+#        mkdir -p lib/third-party/dht
+#        cp -p ${PREFIX}/include/dht.h include/dht/
+#        cp -p ${PREFIX}/lib/libdht.a lib/third-party/dht/
+#    fi
 
     cmake .. \
         -DCMAKE_TOOLCHAIN_FILE=${SRC_ROOT}/arm-musl.toolchain.cmake \
@@ -2035,6 +2086,9 @@ if [ ! -f "${PKG_SOURCE_SUBDIR}/__package_installed" ]; then
         -DWITH_KQUEUE:BOOL=NO \
         -DWITH_SYSTEMD:BOOL=NO \
         -DBUILD_SHARED_LIBS=OFF \
+        -DUSE_SYSTEM_DEFLATE:BOOL=YES \
+        -DUSE_SYSTEM_MINIUPNPC:BOOL=YES \
+        -DUSE_SYSTEM_NATPMP:BOOL=YES \
         -DCMAKE_FIND_LIBRARY_SUFFIXES=".a" \
         -DCMAKE_EXE_LINKER_FLAGS="-static -static-libstdc++ -static-libgcc"
 
@@ -2058,7 +2112,7 @@ if [ ! -f "${PKG_SOURCE_SUBDIR}/__package_installed" ]; then
     touch __package_installed
 fi
 )
-fi # if contains "${BUILD_TRANSMISSION_VERSION}" "4.0.6"
+fi # if contains "${BUILD_TRANSMISSION_VERSION}" "4.1.4"
 
 ) #END sub-shell
 set +x

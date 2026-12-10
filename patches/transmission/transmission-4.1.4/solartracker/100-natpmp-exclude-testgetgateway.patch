@@ -1,0 +1,16 @@
+diff -ruN a/third-party/libnatpmp/CMakeLists.txt b/third-party/libnatpmp/CMakeLists.txt
+--- a/third-party/libnatpmp/CMakeLists.txt	2026-10-22 20:18:55.000000000 -0400
++++ b/third-party/libnatpmp/CMakeLists.txt	2026-12-09 16:53:55.317069734 -0500
+@@ -42,9 +42,9 @@
+ add_executable(natpmpc natpmpc.c)
+ target_link_libraries(natpmpc natpmp)
+ 
+-add_executable(testgetgateway
+-	testgetgateway.c
+-	getgateway.c)
++add_executable(testgetgateway EXCLUDE_FROM_ALL
++     testgetgateway.c
++     getgateway.c)
+ target_link_libraries(testgetgateway natpmp)
+ 
+ # natpmp.pc
