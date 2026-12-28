@@ -87,53 +87,6 @@ return 0
 } #END create_install_package()
 
 ################################################################################
-# CMake toolchain file
-#
-create_cmake_toolchain_file() {
-mkdir -p "${SRC_ROOT}"
-
-# CMAKE options
-CMAKE_BUILD_TYPE="RelWithDebInfo"
-CMAKE_VERBOSE_MAKEFILE="YES"
-CMAKE_C_FLAGS="${CFLAGS}"
-CMAKE_CXX_FLAGS="${CXXFLAGS}"
-CMAKE_LD_FLAGS="${LDFLAGS}"
-CMAKE_CPP_FLAGS="${CPPFLAGS}"
-
-{
-    printf '%s\n' "# toolchain.cmake"
-    printf '%s\n' "set(CMAKE_SYSTEM_NAME Linux)"
-    printf '%s\n' "set(CMAKE_SYSTEM_PROCESSOR arm)"
-    printf '%s\n' ""
-    printf '%s\n' "# Cross-compiler"
-    printf '%s\n' "set(CMAKE_C_COMPILER \"${CROSSBUILD_DIR}/bin/${CC}\")"
-    printf '%s\n' "set(CMAKE_CXX_COMPILER \"${CROSSBUILD_DIR}/bin/${CXX}\")"
-    printf '%s\n' "set(CMAKE_AR \"${CROSSBUILD_DIR}/bin/${AR}\")"
-    printf '%s\n' "set(CMAKE_RANLIB \"${CROSSBUILD_DIR}/bin/${RANLIB}\")"
-    printf '%s\n' "set(CMAKE_STRIP \"${CROSSBUILD_DIR}/bin/${STRIP}\")"
-    printf '%s\n' ""
-#    printf '%s\n' "# Optional: sysroot"
-#    printf '%s\n' "set(CMAKE_SYSROOT \"${SYSROOT}\")"
-    printf '%s\n' ""
-#    printf '%s\n' "# Avoid picking host libraries"
-#    printf '%s\n' "set(CMAKE_FIND_ROOT_PATH \"${PREFIX}\")"
-    printf '%s\n' ""
-#    printf '%s\n' "# Tell CMake to search only in sysroot"
-#    printf '%s\n' "set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)"
-#    printf '%s\n' "set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)"
-#    printf '%s\n' "set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)"
-    printf '%s\n' ""
-#    printf '%s\n' "set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY) # critical for skipping warning probes"
-#    printf '%s\n' ""
-    printf '%s\n' "set(CMAKE_C_STANDARD 11)"
-    printf '%s\n' "set(CMAKE_CXX_STANDARD 17)"
-    printf '%s\n' ""
-} >"${SRC_ROOT}/arm-musl.toolchain.cmake"
-
-return 0
-} #END create_cmake_toolchain_file()
-
-################################################################################
 # Host dependencies
 #
 check_dependencies()
